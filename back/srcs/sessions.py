@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from .auth import get_current_user
 from .database import SessionLocal, get_db
-from .live import manager, public_view
+from .live import SESSION_NOT_FOUND, manager, public_view
 from .models import Game, GameSession, User
 from .session_schemas import SessionCreate, SessionOut, SessionState, SessionUpdate
 
@@ -40,10 +40,18 @@ def _get_hosted_session(db: Session, code: str, user: User) -> GameSession:
 
 
 @router.post("", response_model=SessionOut, status_code=status.HTTP_201_CREATED)
-def create_session(data: SessionCreate, db: DB, user: CurrentUser):
+def create_session(data: SessionCreate, db: DB, user: CurrentUser, background: BackgroundTasks):
     """Start hosting a game: the current user becomes the host."""
     if db.get(Game, data.game_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Game not found")
+
+    # The host's other sessions that were never started are abandoned - remove them
+    abandoned = db.scalars(
+        select(GameSession).where(GameSession.host_id == user.id, GameSession.status == "setup")
+    ).all()
+    for old in abandoned:
+        background.add_task(manager.close_room, old.code)
+        db.delete(old)
     session = GameSession(
         code=_new_code(db),
         game_id=data.game_id,
@@ -105,7 +113,7 @@ async def session_live(websocket: WebSocket, code: str):
             session = _find_session(db, code)
             view = public_view(session) if session else None
         if view is None:
-            await websocket.close(code=4404, reason="No game with this code")
+            await websocket.close(code=SESSION_NOT_FOUND, reason="No game with this code")
             return
         await websocket.send_json({"type": "state", "data": view})
         while True:

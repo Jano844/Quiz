@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 
 const NOT_FOUND = 4404
+const CLOSED = 4410 // session expired or its game was deleted
 
 // Connects to the game's WebSocket and always returns the latest player view.
 // Reconnects automatically if the connection drops.
 export default function useLiveSession(code) {
   const [view, setView] = useState(null)
-  const [connection, setConnection] = useState('connecting') // connecting | live | reconnecting | notfound
+  const [connection, setConnection] = useState('connecting') // connecting | live | reconnecting | notfound | closed
 
   useEffect(() => {
     let ws
@@ -20,6 +21,11 @@ export default function useLiveSession(code) {
 
       ws.onmessage = (event) => {
         const msg = JSON.parse(event.data)
+        if (msg.type === 'closed') {
+          stopped = true
+          setConnection('closed')
+          return
+        }
         if (msg.type !== 'state') return
         retries = 0
         setConnection('live')
@@ -28,6 +34,11 @@ export default function useLiveSession(code) {
       }
 
       ws.onclose = (event) => {
+        if (event.code === CLOSED) {
+          stopped = true
+          setConnection('closed')
+          return
+        }
         if (stopped) return
         if (event.code === NOT_FOUND) {
           setConnection('notfound')

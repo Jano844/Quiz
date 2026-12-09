@@ -88,5 +88,19 @@ class ConnectionManager:
             if isinstance(result, Exception):
                 self.disconnect(code, ws)
 
+    async def close_room(self, code: str):
+        """Tell all players the session is gone and disconnect them."""
+        sockets = list(self.rooms.pop(code, ()))
+        for ws in sockets:
+            try:
+                await ws.send_json({"type": "closed"})
+                await ws.close(code=SESSION_CLOSED, reason="This game session was closed")
+            except Exception:
+                pass
+
+
+# WebSocket close codes (4000-4999 are free for applications)
+SESSION_NOT_FOUND = 4404
+SESSION_CLOSED = 4410
 
 manager = ConnectionManager()

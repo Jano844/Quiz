@@ -1,3 +1,4 @@
+import asyncio
 import os
 from contextlib import asynccontextmanager
 
@@ -7,13 +8,17 @@ from fastapi.staticfiles import StaticFiles
 
 from srcs.database import Base, engine
 from srcs import games, sessions, uploads
+from srcs.cleanup import cleanup_loop
+from srcs.settings import UPLOAD_DIR
 from srcs.endpoints import router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)  # creates quiz.db + tables on first start
+    cleanup = asyncio.create_task(cleanup_loop())  # expire sessions, delete unused files
     yield
+    cleanup.cancel()
 
 
 app = FastAPI(title="Quiz API", lifespan=lifespan)
@@ -32,8 +37,8 @@ app.include_router(sessions.router)
 app.include_router(uploads.router)
 
 # Serve uploaded images/audio
-uploads.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-app.mount("/api/media", StaticFiles(directory=uploads.UPLOAD_DIR), name="media")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/api/media", StaticFiles(directory=UPLOAD_DIR), name="media")
 
 
 if __name__ == "__main__":

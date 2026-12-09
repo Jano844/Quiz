@@ -1,13 +1,14 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from .auth import get_current_user
 from .database import get_db
 from .game_schemas import GameIn, GameOut, GameSummary, LibraryGame, LibraryPage
-from .models import Game, User
+from .live import manager
+from .models import Game, GameSession, User
 
 router = APIRouter(prefix="/api/games", tags=["games"])
 
@@ -98,7 +99,10 @@ def update_game(game_id: int, data: GameIn, db: DB, user: CurrentUser):
 
 
 @router.delete("/{game_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_game(game_id: int, db: DB, user: CurrentUser):
+def delete_game(game_id: int, db: DB, user: CurrentUser, background: BackgroundTasks):
     game = _get_own_game(db, game_id, user)
+    # Its sessions are removed by the database (ON DELETE CASCADE); disconnect their players
+    for code in db.scalars(select(GameSession.code).where(GameSession.game_id == game.id)):
+        background.add_task(manager.close_room, code)
     db.delete(game)
     db.commit()

@@ -78,6 +78,23 @@ export default function PlaySession() {
   const { code } = useParams()
   const { view, connection } = useLiveSession(code.toUpperCase())
 
+  if (connection === 'closed') {
+    return (
+      <section id="center">
+        <h1>Game closed</h1>
+        <p>This game session has ended and was closed.</p>
+        <div className="actions">
+          <Link to="/play" className="btn btn-primary">
+            Join another game
+          </Link>
+          <Link to="/" className="btn">
+            Home
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
   if (connection === 'notfound') {
     return (
       <section id="center">
