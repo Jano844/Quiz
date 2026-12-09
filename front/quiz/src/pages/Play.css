@@ -1,0 +1,216 @@
+/* =========================================================
+   Player pages
+   ========================================================= */
+
+/* ---------- Join ---------- */
+.join-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(420px, 100%);
+}
+
+.code-input {
+  width: 100%;
+  box-sizing: border-box;
+  font: 700 48px/1 var(--mono);
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-indent: 0.3em; /* balance the letter spacing */
+  padding: 18px 12px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-h);
+  text-transform: uppercase;
+
+  &::placeholder {
+    color: var(--border);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-bg);
+  }
+  &.invalid {
+    border-color: var(--error);
+    animation: shake 0.35s;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 34px;
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+/* ---------- Connection indicator ---------- */
+.live {
+  &.live::before {
+    content: '● ';
+    color: #22c55e;
+  }
+  &.connecting::before,
+  &.reconnecting::before {
+    content: '● ';
+    color: #eab308;
+  }
+}
+
+/* ---------- Waiting room ---------- */
+.waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 72px 0;
+  text-align: center;
+}
+
+.dots {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+
+  span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: dot 1.2s ease-in-out infinite;
+  }
+  span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- Read-only board ---------- */
+.player-board .host-tile {
+  display: grid;
+  place-items: center;
+  cursor: default;
+
+  &.open {
+    background: var(--accent);
+    color: #fff;
+    animation: pulse 1s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 6px var(--accent-bg);
+  }
+}
+
+.team-score.static {
+  cursor: default;
+
+  &:hover {
+    border-color: transparent;
+  }
+}
+
+/* ---------- Question overlay ---------- */
+.player-question {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(3px);
+  animation: pop 0.2s ease-out;
+}
+
+.player-question-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(900px, 100%);
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  text-align: left;
+  transition: border-color 0.3s;
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    h2 {
+      flex: 1;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  &.phase-steal {
+    border-color: #dc2626;
+  }
+
+  @media (max-width: 640px) {
+    padding: 18px;
+  }
+}
+
+.modal-status.big {
+  font-size: 20px;
+  line-height: 1.8;
+
+  .sub {
+    font-size: 16px;
+  }
+  .verdict {
+    margin-right: 10px;
+  }
+}
+
+.verdict {
+  font: 800 30px/1 var(--heading);
+  animation: pop 0.25s ease-out;
+
+  &.right {
+    color: #16a34a;
+  }
+  &.wrong {
+    color: #dc2626;
+  }
+}
+
+.player-question .answer-box {
+  width: 100%;
+  box-sizing: border-box;
+}
