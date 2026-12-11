@@ -1,0 +1,12 @@
+# Caddy gets and renews the HTTPS certificate for $DOMAIN automatically.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Reject oversized uploads early (a bit above MAX_UPLOAD_MB for form overhead)
+	request_body {
+		max_size 20MB
+	}
+
+	# WebSockets are proxied automatically
+	reverse_proxy app:8000
+}
