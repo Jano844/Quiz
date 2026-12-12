@@ -10,7 +10,7 @@ UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", "uploads"))
 # Built frontend (vite build output). Only set in production; in dev Vite serves the frontend.
 STATIC_DIR = Path(os.environ["STATIC_DIR"]) if os.getenv("STATIC_DIR") else None
 MAX_UPLOAD_MB = _number("MAX_UPLOAD_MB", 10)  # per file
-USER_STORAGE_LIMIT_MB = _number("USER_STORAGE_LIMIT_MB", 200)  # all files of one user
+USER_STORAGE_LIMIT_MB = _number("USER_STORAGE_LIMIT_MB", 2000)  # all files of one user
 
 # Sessions without any host activity for this long are deleted (finished or not)
 SESSION_TTL_HOURS = _number("SESSION_TTL_HOURS", 24)
