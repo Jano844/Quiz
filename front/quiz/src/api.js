@@ -14,7 +14,9 @@ async function request(path, options = {}) {
   if (!res.ok) {
     let msg = data?.detail ?? `Request failed (${res.status})`
     if (Array.isArray(msg)) msg = msg.map((e) => `${e.loc?.at(-1)}: ${e.msg}`).join('\n')
-    throw new Error(msg)
+    const err = new Error(msg)
+    err.status = res.status
+    throw err
   }
   return data
 }
