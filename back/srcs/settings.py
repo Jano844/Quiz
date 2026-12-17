@@ -9,6 +9,9 @@ def _number(name: str, default: float) -> float:
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", "uploads"))
 # Built frontend (vite build output). Only set in production; in dev Vite serves the frontend.
 STATIC_DIR = Path(os.environ["STATIC_DIR"]) if os.getenv("STATIC_DIR") else None
+# Shown on the home page; empty = no contact link
+CONTACT_MAIL = os.getenv("CONTACT_MAIL", "").strip()
+
 MAX_UPLOAD_MB = _number("MAX_UPLOAD_MB", 10)  # per file
 USER_STORAGE_LIMIT_MB = _number("USER_STORAGE_LIMIT_MB", 2000)  # all files of one user
 

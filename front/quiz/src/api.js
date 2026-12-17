@@ -43,6 +43,7 @@ export const api = {
     }),
 
   me: () => request('/users/me'),
+  config: () => request('/config'),
 
   listGames: () => request('/games'),
   getGame: (id) => request(`/games/${id}`),

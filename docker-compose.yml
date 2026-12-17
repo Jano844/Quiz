@@ -9,6 +9,7 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
       USER_STORAGE_LIMIT_MB: ${USER_STORAGE_LIMIT_MB:-200}
+      CONTACT_MAIL: ${CONTACT_MAIL:-}
     volumes:
       - quiz_data:/data
     # Not published: only reachable through Caddy

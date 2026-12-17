@@ -9,6 +9,7 @@ from .auth import authenticate_user, create_access_token, get_current_user, hash
 from .database import get_db
 from .models import User
 from .schemas import Token, UserCreate, UserOut
+from .settings import CONTACT_MAIL
 
 router = APIRouter(prefix="/api")
 
@@ -16,6 +17,12 @@ router = APIRouter(prefix="/api")
 @router.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@router.get("/config")
+def public_config():
+    """Public settings the frontend needs at runtime (set in .env, no rebuild needed)."""
+    return {"contact_mail": CONTACT_MAIL or None}
 
 
 @router.post("/auth/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
